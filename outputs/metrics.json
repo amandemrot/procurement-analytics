@@ -1,0 +1,26 @@
+{
+  "data": "simulated",
+  "purchase_orders": 360,
+  "annual_spend_rs": 76870137,
+  "a_class_components": 3,
+  "a_class_share_pct": 75.1,
+  "savings_opportunity_rs": 1329445,
+  "savings_opportunity_pct": 1.7,
+  "local_on_time_pct": 84.5,
+  "import_on_time_pct": 64.5,
+  "local_defect_pct": 2.44,
+  "import_defect_pct": 4.03,
+  "recommended_vendors_local": 5,
+  "recommended_vendors_import": 5,
+  "assumptions": {
+    "order_cost_rs": 2500,
+    "holding_rate": 0.2,
+    "service_level_z": 1.65,
+    "demand_cv": 0.15,
+    "score_weights": {
+      "cost": 0.4,
+      "delivery": 0.3,
+      "quality": 0.3
+    }
+  }
+}

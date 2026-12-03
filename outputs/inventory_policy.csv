@@ -1,0 +1,11 @@
+component,recommended_vendor,avg_weekly_demand,lead_time_weeks,safety_stock_units,reorder_point_units,eoq_units,orders_per_year
+BLDC Motor,JPR-A,1154,1.1,701,1982,1734,34.6
+Control PCB,TWN-B,1154,5.9,1464,8271,2174,27.6
+Fan Blade,JPR-A,1154,1.0,657,1860,5488,10.9
+Fasteners Kit,TWN-B,2308,5.5,5177,17869,15324,7.8
+Gasket Set,TWN-A,1923,4.4,1917,10433,11285,8.9
+Heating Element,TWN-A,769,5.2,580,4591,3121,12.8
+Packaging Box,JPR-A,1154,1.1,567,1843,6031,9.9
+Plastic Housing,NCR-A,1154,1.9,616,2841,3151,19.0
+Thermostat,TWN-B,769,5.6,1374,5691,4107,9.7
+Wiring Harness,JPR-B,1154,1.6,756,2599,5071,11.8

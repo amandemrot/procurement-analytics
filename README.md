@@ -1,92 +1,105 @@
-\# Procurement Analytics: Vendor Scorecard, Landed Cost \& Inventory Planning
+# Procurement Analytics
 
+**Vendor scorecard, landed cost and inventory planning for a home-appliance manufacturer.**
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-analysis-150458?logo=pandas&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
+![Data](https://img.shields.io/badge/data-simulated-orange)
 
-An end-to-end analytics project for a home-appliance manufacturer's purchasing function:
+> **Data note:** all data is **simulated**. No real company data is used. Vendor names are codes, and prices, lead times, freight and duty rates and costs are assumptions listed at the top of `pipeline.py`. To use real data, replace `simulate_purchase_orders()` with a purchase-order export that has the same columns.
 
-it scores vendors, compares local and imported sourcing on landed cost, sets inventory
+## The problem
 
-policies and quantifies savings, with an Excel report and a Streamlit dashboard.
+A purchasing team has to decide which vendor to buy from, how much to keep in stock, and where to negotiate. This project answers those questions with data: it scores vendors on cost, delivery and quality, compares local and imported sourcing on true landed cost, and sets reorder levels.
 
+## Key results
 
+Results from one run (seed 42). Exact values can vary slightly with library versions.
 
-> \*\*Data note:\*\* all data is \*\*simulated\*\*. No real company data is used. Vendor names are
+| Metric | Result |
+|---|---|
+| Purchase orders analysed | 360 (10 components, 4 vendors each) |
+| Annual spend | Rs 76,870,137 |
+| Spend concentration | 3 of 10 components = 75.1% of spend (A-class) |
+| On-time delivery | Local 84.5% vs import 64.5% |
+| Defect rate | Local 2.44% vs import 4.03% |
+| Savings opportunity | Rs 1,329,445 per year (1.7% of spend) |
+| Recommended vendors | 5 local, 5 import |
 
-> codes, and prices, lead times, freight and duty rates and costs are assumptions listed at the
+## What it does
 
-> top of `pipeline.py`. To use real data, replace `simulate\_purchase\_orders()` with a
+1. Simulates 18 months of purchase orders and stores them in **SQLite**
+2. Measures vendor performance with **SQL**: unit price, effective landed cost per good unit, on-time delivery, delay and defect rate
+3. Builds a weighted **vendor scorecard** and recommends a qualified vendor for each component
+4. Compares **landed cost** for local vs imported sourcing (freight and duty included)
+5. Calculates **safety stock, reorder point and EOQ** for each component
+6. Runs **ABC spend analysis** and estimates the **savings opportunity**
+7. Produces an **Excel report** and a **Streamlit dashboard** with a price-negotiation scenario slider
 
-> purchase-order export that has the same columns.
+## How the vendor score works
 
+| Factor | Weight | Measure |
+|---|---|---|
+| Cost | 40% | Lowest landed cost divided by the vendor's landed cost |
+| Delivery | 30% | On-time delivery rate |
+| Quality | 30% | 1 minus (defect rate / 10%) |
 
+A vendor is **qualified** if its on-time rate is at least 70% and its defect rate is at most 5%. The highest-scoring qualified vendor is recommended.
 
-\## What it does
-
-1\. Simulates 18 months of purchase orders for 10 components, with 4 vendors each (2 local, 2 imported), stored in \*\*SQLite\*\*
-
-2\. Measures vendor performance with \*\*SQL\*\*: unit price, effective landed cost per good unit, on-time delivery %, delay, defect rate
-
-3\. Builds a \*\*weighted vendor scorecard\*\* (40% cost, 30% delivery, 30% quality) and recommends a qualified vendor per component
-
-4\. Compares \*\*landed cost\*\* for local vs imported sourcing (freight and duty included)
-
-5\. Calculates \*\*safety stock, reorder point and EOQ\*\* per component
-
-6\. Runs \*\*ABC spend analysis\*\* and estimates the \*\*savings opportunity\*\*
-
-7\. Writes an \*\*Excel report\*\* and a \*\*Streamlit dashboard\*\* with a negotiation scenario slider
-
-
-
-\## Run it
-
-```bash
-
-pip install -r requirements.txt
-
-python pipeline.py        # builds the database, analysis and outputs/
-
-streamlit run app.py      # opens the dashboard
+## Formulas used
 
 ```
+Landed cost    = (unit price + freight + duty) per good unit
+Safety stock   = z x sqrt(L x sd_demand^2 + demand^2 x sd_leadtime^2)   (z = 1.65, 95% service level)
+Reorder point  = demand x lead time + safety stock
+EOQ            = sqrt(2 x annual demand x order cost / holding cost)
+```
 
+## Tech stack
 
-
-\## Files
-
-| File | Purpose |
-
+| Area | Tools |
 |---|---|
+| Language | Python |
+| Data and SQL | Pandas, NumPy, SQLite |
+| Reporting | Excel (openpyxl), Streamlit |
 
-| `pipeline.py` | Simulation, SQL analysis, scorecard, inventory policy, ABC spend, savings, Excel report |
+## Run it
 
-| `app.py` | Streamlit dashboard |
+```bash
+pip install -r requirements.txt
+python pipeline.py        # builds the database, analysis and outputs/
+streamlit run app.py      # opens the dashboard
+```
 
-| `outputs/` | Generated: `procurement\_report.xlsx`, CSV files, `metrics.json`, `RESULTS.md` |
+## Project structure
 
+```
+procurement-analytics/
+|-- pipeline.py           simulation, SQL analysis, scorecard, inventory, ABC, savings
+|-- app.py                Streamlit dashboard
+|-- requirements.txt
+`-- outputs/              generated by pipeline.py
+    |-- procurement_report.xlsx
+    |-- vendor_scorecard.csv
+    |-- inventory_policy.csv
+    |-- abc_spend.csv
+    |-- savings.csv
+    `-- RESULTS.md
+```
 
+## Limitations
 
-\## Results
+- Data is simulated, so the results show the method, not real market behaviour.
+- Savings assume the recommended vendor can supply the full volume at the observed price.
+- Weights, thresholds, order cost, holding cost, duty and freight rates are assumptions.
+- Demand is treated as stable with fixed variability; there is no seasonality or currency risk.
 
-See `outputs/RESULTS.md` (generated by `pipeline.py`).
+## Possible next steps
 
+Real purchase-order data, currency (FX) and price-trend analysis, vendor risk scoring and ERP integration.
 
+## Author
 
-\## Limitations
-
-\- Data is simulated, so results show the method, not real market behaviour.
-
-\- Savings assume the recommended vendor can supply the full volume at the observed price.
-
-\- Weights, thresholds, order cost, holding cost, duty and freight rates are assumptions.
-
-\- Demand is treated as stable with a fixed variability; no seasonality or currency risk.
-
-
-
-\## Possible next steps
-
-Real purchase-order data, currency (FX) and price-trend analysis, vendor risk scoring,
-
-and ERP integration.
-
+**Aman Demrot** | B.Tech Chemical Engineering, MNIT Jaipur | [GitHub](https://github.com/amandemrot) | [LinkedIn](https://www.linkedin.com/in/aman-demrot-74a1922aa/)
